@@ -1,0 +1,18 @@
+{
+  "name": "codex-collab",
+  "displayName": "Codex Collab",
+  "version": "0.1.0",
+  "description": "Invoke local OpenAI Codex CLI from Antigravity sessions and /swarm workers for cross-model code reviews, second opinions, bug triage, and isolated subtask implementation.",
+  "author": {
+    "name": "HongminHan",
+    "url": "https://github.com/HongminHan"
+  },
+  "homepage": "https://github.com/HongminHan/antigravity-codex-collab",
+  "repository": "https://github.com/HongminHan/antigravity-codex-collab",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Have Codex review my uncommitted changes and flag bugs or edge cases",
+    "Ask Codex for a second opinion on our current architecture before refactoring",
+    "Start a /swarm where @verifier uses Codex for an independent cross-model review"
+  ]
+}
