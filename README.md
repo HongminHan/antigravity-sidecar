@@ -1,4 +1,4 @@
-# Antigravity Codex & Grok Collab Plugin
+# Antigravity Sidecar
 
 一个轻量的 **Google Antigravity 插件**，内含 `codex-collab` 与 `grok-collab` 两个 Skill，让 Antigravity 日常对话、子代理以及 `/swarm` 团队（Coordinator / `@verifier` / Worker）都能直接调用本地 **OpenAI Codex CLI** 和/或 **xAI Grok Build CLI**，做跨模型（甚至三模型）Code Review、架构第二意见、疑难 Bug 排查或隔离写代码——无需安装 Orca、T3Code 等第三方套壳 App。
 
@@ -58,16 +58,16 @@
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/HongminHan/antigravity-codex-collab.git ~/.gemini/config/plugins/codex-collab
+git clone https://github.com/HongminHan/antigravity-sidecar.git ~/.gemini/config/plugins/antigravity-sidecar
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/HongminHan/antigravity-codex-collab.git "$env:USERPROFILE\.gemini\config\plugins\codex-collab"
+git clone https://github.com/HongminHan/antigravity-sidecar.git "$env:USERPROFILE\.gemini\config\plugins\antigravity-sidecar"
 ```
 
-安装完成后，打开 Antigravity 左侧栏 **Plugins > Installed** 即可看到 **Codex & Grok Collab** 并随时一键开关（若 UI 列表暂未刷新，重启一次桌面 App 即可）。
+安装完成后，打开 Antigravity 左侧栏 **Plugins > Installed** 即可看到 **Antigravity Sidecar** 并随时一键开关（若 UI 列表暂未刷新，重启一次桌面 App 即可）。
 
 ### 最小验证（可选）
 
@@ -82,7 +82,7 @@ tmp_prompt=$(mktemp) && printf '%s\n' 'Reply with exactly: OK' > "$tmp_prompt" &
 ## 目录结构
 
 ```text
-antigravity-codex-collab/
+antigravity-sidecar/
 ├── plugin.json
 ├── README.md
 ├── LICENSE

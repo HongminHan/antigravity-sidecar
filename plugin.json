@@ -1,14 +1,14 @@
 {
-  "name": "codex-collab",
-  "displayName": "Codex & Grok Collab",
+  "name": "antigravity-sidecar",
+  "displayName": "Antigravity Sidecar",
   "version": "0.2.0",
   "description": "Invoke local Codex CLI and Grok Build CLI from Antigravity chats and /swarm workers for cross-model reviews, second opinions, and isolated edits.",
   "author": {
     "name": "HongminHan",
     "url": "https://github.com/HongminHan"
   },
-  "homepage": "https://github.com/HongminHan/antigravity-codex-collab",
-  "repository": "https://github.com/HongminHan/antigravity-codex-collab",
+  "homepage": "https://github.com/HongminHan/antigravity-sidecar",
+  "repository": "https://github.com/HongminHan/antigravity-sidecar",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Have Codex review my uncommitted changes and flag bugs or edge cases",
