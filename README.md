@@ -4,19 +4,31 @@
 
 ## 特点
 
-- **零痕迹默认配置**：默认使用 `codex --no-daemon exec --ephemeral`，不落盘会话文件，不会污染 Codex 桌面 App 左侧栏或 `codex resume` 历史。
-- **默认只读安全**：除明确要求改代码外，一律使用 `-s read-only` 或 `review`；需要写代码时配合 `--worktree` 或 Swarm 隔离工作区避免冲突。
-- **原生适配 `/swarm`**：内置并发卫生规范（显式 `-C`、独立临时文件、禁用 `resume --last`），尤其适合让 `@verifier` 做独立跨模型 Review。
-- **防递归套娃**：每次调用自动注入禁止反向调用 `agy` 的标记。
+- **默认不持久化会话**：默认使用 `codex --no-daemon exec --ephemeral`，不将临时会话落盘到 `~/.codex/`，也不会污染 Codex 桌面 App 左侧栏或 `codex resume` 历史。
+- **默认只读安全**：除明确要求改代码外，一律使用 `-s read-only`；需要写代码时优先由外部创建独立 Git worktree 再以 `--ephemeral` 写入（若使用 Codex 托管的 `--worktree`，需移除 `--ephemeral` 且会持久化会话）。
+- **原生适配 `/swarm`**：内置工作树核验、单写者约束、独立私有临时目录与显式审查范围交接规范，尤其适合让 `@verifier` 做独立跨模型 Review。
+- **防递归守卫**：所有基于自定义提示词的调用（Mode A / C / D）都会注入禁止反向调用 `agy` 或递归调 `codex` 的标记；原生 `codex exec review` 不支持附加自定义提示词，需要守卫时可自动切到 Mode A。
+- **安全传参 & 跨平台**：动态提示词统一通过 `stdin` 传递，避免 Shell 引号/注入风险，并同时提供 macOS / Linux（Bash/Zsh）和 Windows PowerShell 写法。
 - **动态兼容模型与思考强度**：默认继承用户本地 `~/.codex/config.toml`，并支持按任务动态传 `-m` 与 `--effort`（`low` / `medium` / `high` / `xhigh` 等）。
+
+> **隐私提示**：`--ephemeral` 仅控制 Codex 本地会话文件持久化；调用时提示词与被引用的代码仍会通过本机 Codex CLI 发送至 OpenAI API，且宿主工具日志或终端输出可能保留记录。请勿在未确认的情况下发送密钥、Token 等敏感信息。
 
 ## 前置条件
 
 1. 已安装 [Google Antigravity](https://antigravity.google)。
-2. 已安装并登录 OpenAI Codex CLI：
+2. 已安装 Git（隔离 worktree 和原生 `review` 需要）：
    ```bash
+   git --version
+   ```
+3. 已安装并登录 OpenAI Codex CLI：
+   ```bash
+   # 安装（macOS Homebrew 或跨平台 npm，二选一）
+   brew install --cask codex
+   # 或: npm i -g @openai/codex
+
+   # 检查版本与登录状态（未登录请先执行 codex login）
    codex --version
-   codex login
+   codex login status
    ```
 
 ## 安装
@@ -38,6 +50,14 @@ git clone https://github.com/HongminHan/antigravity-codex-collab.git "$env:USERP
 ```
 
 安装完成后，打开 Antigravity 左侧栏 **Plugins > Installed** 即可看到 **Codex Collab** 并随时一键开关（若 UI 列表暂未刷新，重启一次桌面 App 即可）。
+
+### 最小验证（可选）
+
+安装后可在终端跑一次只读冒烟测试，确认 Codex 鉴权与 `--ephemeral` 可正常使用：
+
+```bash
+printf '%s\n' 'Reply with exactly: OK' | codex --no-daemon exec --ephemeral -s read-only --skip-git-repo-check -
+```
 
 ## 目录结构
 
@@ -64,22 +84,23 @@ antigravity-codex-collab/
 
 ### `/swarm` 团队协作
 
-- 「启动一个 `/swarm`，让 `@verifier` 使用 Codex 对所有 author 的 diff 做一次独立跨模型 Review」
+- 「启动一个 `/swarm`，让 `@verifier` 使用 Codex 对 author 提交的 worktree diff 做一次独立跨模型 Review」
 - 「在 `/swarm` 派发前，先用 Codex（只读 + `high`）过一遍架构计划」
 
 ## 常见问题
 
 ### 1. 首次调用时提示权限或网络被拦截？
-Antigravity 的终端命令默认在无网沙箱中运行，而 `codex` 需要读取 `~/.codex/` 配置并联网调用 API。首次弹出权限确认时，选择 **Always allow** 放行 `codex` 命令前缀后，后续日常对话和 `/swarm` 调用就会顺滑无感。
+Antigravity 的终端命令默认在无网沙箱中运行，而 `codex` 需要读取 `~/.codex/` 配置并联网调用 API。建议默认使用**单次授权**或**当前会话授权**（不要永久放行整个 `codex` 命令前缀，以免同时放行写模式或危险参数）。
 
 ### 2. macOS 提示 `model_not_in_accessible_catalog` 或不支持 `--ephemeral` / `--effort`？
-通常是因为 `PATH` 里的 Homebrew `codex` 版本落后于 Codex 桌面 App 自带的版本。可以二选一解决：
-- 升级 CLI：`brew upgrade --cask codex`（或 `npm i -g @openai/codex@latest`）
-- 或将 `codex` 指向桌面 App 内置二进制（Skill 中也已包含该兜底说明）：
+这可能来自 `PATH` 中较旧的 `codex` CLI，也可能来自账号权限或 `~/.codex/config.toml` 的模型配置。可以按顺序排查：
+- 检查并升级 CLI：`brew upgrade --cask codex`（或 `npm i -g @openai/codex@latest`）
+- 检查 `~/.codex/config.toml` 中的默认模型设置，并执行 `codex login status`
+- 如果安装了 ChatGPT / Codex 桌面 App，也可直接改用其内置二进制（Skill 中已包含该兜底说明）：
   `/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex`
 
 ### 3. 非 Git 目录也能用吗？
-可以。`codex exec review` 需要在 Git 仓库内执行；如果在非 Git 目录下，Skill 会自动回退为 `codex exec -s read-only --skip-git-repo-check`。
+可以。`codex exec review` 需要在 Git 仓库内执行；如果在非 Git 目录下，Skill 会自动回退为 `codex exec --ephemeral -s read-only --skip-git-repo-check`。
 
 ## License
 

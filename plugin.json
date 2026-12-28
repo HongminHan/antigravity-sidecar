@@ -1,8 +1,8 @@
 {
   "name": "codex-collab",
   "displayName": "Codex Collab",
-  "version": "0.1.0",
-  "description": "Invoke local OpenAI Codex CLI from Antigravity sessions and /swarm workers for cross-model code reviews, second opinions, bug triage, and isolated subtask implementation.",
+  "version": "0.1.1",
+  "description": "Invoke local OpenAI Codex CLI from Antigravity chats and /swarm workers for cross-model reviews, second opinions, debugging, and isolated edits.",
   "author": {
     "name": "HongminHan",
     "url": "https://github.com/HongminHan"
